@@ -9,22 +9,24 @@ use Illuminate\Support\Facades\Http;
 
 class EarthquakeService
 {
-    private const API_URL = 'https://earthquake.usgs.gov/fdsnws/event/1/query';
-
     /**
      * Fetch the latest earthquakes from USGS and synchronize
      * them with the local database.
      *
      * @return array{fetched: int, processed: int, skipped: int}
      */
-    public function syncLatest(int $limit = 5): array
+    public function syncLatest(?int $limit = null): array
     {
+        $limit ??= config('earthquakes.sync.default_limit');
 
         // Fetch earthquake data before opening a database transaction.
         $response = Http::acceptJson()
-            ->timeout(20)
-            ->retry(3, 500)
-            ->get(self::API_URL, [
+            ->timeout(config('earthquakes.usgs.timeout'))
+            ->retry(
+                config('earthquakes.usgs.retry_attempts'),
+                config('earthquakes.usgs.retry_delay')
+            )
+            ->get(config('earthquakes.usgs.url'), [
                 'format' => 'geojson',
                 'limit' => $limit,
                 'orderby' => 'time',
@@ -57,7 +59,7 @@ class EarthquakeService
 
             // Process records in batches to reduce database queries
             // and avoid exceeding database parameter limits.
-            foreach (array_chunk($records, 500) as $batch) {
+            foreach (array_chunk($records, config('earthquakes.sync.batch_size')) as $batch) {
                 $processed += Earthquake::upsert(
                     $batch,
                     ['usgs_id'],

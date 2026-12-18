@@ -28,13 +28,21 @@ class EarthquakeController extends Controller
         Request $request,
         EarthquakeService $service
     ): JsonResponse {
+        $maxLimit = config('earthquakes.sync.max_limit');
+
         $validated = $request->validate([
-            'limit' => ['sometimes', 'integer', 'min:1', 'max:1000'],
+            'limit' => [
+                'sometimes',
+                'integer',
+                'min:1',
+                'max:'.$maxLimit,
+            ],
         ]);
 
-        $result = $service->syncLatest(
-            (int) ($validated['limit'] ?? 100)
-        );
+        $limit = $validated['limit']
+            ?? config('earthquakes.sync.default_limit');
+
+        $result = $service->syncLatest($limit);
 
         return response()->json($result);
     }

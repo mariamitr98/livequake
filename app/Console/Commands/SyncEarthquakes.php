@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 use Throwable;
 
-#[Signature('earthquakes:sync {--limit=100 : Number of earthquakes to fetch}')]
+#[Signature('earthquakes:sync {--limit= : Number of earthquakes to fetch}')]
 #[Description('Synchronize latest earthquakes from USGS')]
 class SyncEarthquakes extends Command
 {
@@ -18,10 +18,15 @@ class SyncEarthquakes extends Command
     public function handle(EarthquakeService $service): int
     {
         // Validate the requested number of earthquakes.
-        $limit = filter_var($this->option('limit'), FILTER_VALIDATE_INT);
+        $limit = filter_var(
+            $this->option('limit') ?? config('earthquakes.sync.default_limit'),
+            FILTER_VALIDATE_INT
+        );
 
-        if ($limit === false || $limit < 1 || $limit > 1000) {
-            $this->error('Limit must be between 1 and 1000');
+        $maxLimit = config('earthquakes.sync.max_limit');
+
+        if ($limit === false || $limit < 1 || $limit > $maxLimit) {
+            $this->error("The limit must be an integer between 1 and {$maxLimit}.");
 
             return self::INVALID;
         }
