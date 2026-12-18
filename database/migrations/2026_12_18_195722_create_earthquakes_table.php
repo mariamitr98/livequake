@@ -31,7 +31,6 @@ return new class extends Migration
             $table->integer('significance');
             $table->string('status', 30);
             $table->text('url');
-            
 
             // Timestamps
             $table->timestampTz('occurred_at', 3)->index();
