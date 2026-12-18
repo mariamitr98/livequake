@@ -2,7 +2,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
 <title>
-    {{ filled($title ?? null) ? $title.' - '.config('app.name', 'Laravel') : config('app.name', 'Laravel') }}
+    {{ filled($title ?? null) ? $title.' - '.config('app.name', 'LiveQuake') : config('app.name', 'LiveQuake') }}
 </title>
 
 <link rel="icon" href="/favicon.ico" sizes="any">
@@ -13,3 +13,10 @@
 
 @vite(['resources/css/app.css', 'resources/js/app.js'])
 @fluxAppearance
+
+{{-- LiveQuake ships a single, dark-only theme. Flux defaults to the OS
+     preference ("system"), which would flip the UI to light, so we pin it. --}}
+<script>
+    document.documentElement.classList.add('dark');
+    window.localStorage.setItem('flux.appearance', 'dark');
+</script>

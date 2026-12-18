@@ -1,17 +1,22 @@
 {
     "$schema": "https://getcomposer.org/schema.json",
-    "name": "laravel/livewire-starter-kit",
+    "name": "mariamitr98/livequake",
     "type": "project",
-    "description": "The official Laravel starter kit for Livewire.",
+    "description": "LiveQuake — real-time global earthquake monitoring dashboard built with Laravel, Livewire and the USGS Earthquake Hazards API.",
     "keywords": [
         "laravel",
-        "framework"
+        "livewire",
+        "earthquakes",
+        "seismic",
+        "usgs",
+        "real-time",
+        "dashboard",
+        "leaflet"
     ],
     "license": "MIT",
     "require": {
         "php": "^8.3",
         "laravel/chisel": "^0.1.0",
-        "laravel/fortify": "^1.45.0",
         "laravel/framework": "^13.17",
         "laravel/tinker": "^3.0",
         "livewire/blaze": "^1.0",
