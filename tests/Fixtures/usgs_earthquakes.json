@@ -1,0 +1,121 @@
+{
+    "type": "FeatureCollection",
+    "metadata": {
+        "generated": 1766000060000,
+        "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&limit=3&orderby=time",
+        "title": "USGS Earthquakes, Past Hour",
+        "count": 3,
+        "status": 200,
+        "api": "1.0",
+        "format": "geojson",
+        "limit": 3,
+        "orderby": "time"
+    },
+    "features": [
+        {
+            "type": "Feature",
+            "properties": {
+                "mag": 5.4,
+                "place": "120 km SSE of Tokyo, Japan",
+                "time": 1766000000000,
+                "updated": 1766000060000,
+                "tz": null,
+                "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us7000abcd1.geojson",
+                "detail": "https://earthquake.usgs.gov/fdsnws/event/1/detail/us7000abcd1.geojson",
+                "felt": 34,
+                "cdi": 4.6,
+                "mmi": 3.4,
+                "alert": "green",
+                "status": "reviewed",
+                "tsunami": 0,
+                "sig": 456,
+                "net": "us",
+                "code": "us7000abcd1",
+                "ids": ["us7000abcd1"],
+                "sources": ["us", "mb"],
+                "types": ["moment tensor", "finite fault"],
+                "nst": 42,
+                "dmin": 1.15,
+                "rms": 0.62,
+                "gap": 38,
+                "title": "M 5.4 - 120 km SSE of Tokyo, Japan",
+                "type": "earthquake"
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [139.1234567, 34.1234567, 42.5]
+            },
+            "id": "us7000abcd1"
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "mag": 2.8,
+                "place": "45 km N of Crete, Greece",
+                "time": 1765999500000,
+                "updated": 1765999560000,
+                "tz": null,
+                "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us7000efgh2.geojson",
+                "detail": "https://earthquake.usgs.gov/fdsnws/event/1/detail/us7000efgh2.geojson",
+                "felt": 3,
+                "cdi": 2.1,
+                "mmi": 1.8,
+                "alert": null,
+                "status": "automatic",
+                "tsunami": 0,
+                "sig": 88,
+                "net": "us",
+                "code": "us7000efgh2",
+                "ids": ["us7000efgh2"],
+                "sources": ["us", "ml"],
+                "types": ["local magnitude"],
+                "nst": 12,
+                "dmin": 2.4,
+                "rms": 0.41,
+                "gap": 91,
+                "title": "M 2.8 - 45 km N of Crete, Greece",
+                "type": "earthquake"
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [24.9876543, 35.1234567, 12.25]
+            },
+            "id": "us7000efgh2"
+        },
+        {
+            "type": "Feature",
+            "properties": {
+                "mag": 6.1,
+                "place": "Southern California",
+                "time": 1765998000000,
+                "updated": 1765998100000,
+                "tz": null,
+                "url": "https://earthquake.usgs.gov/earthquakes/feed/v1.0/detail/us7000ijkl3.geojson",
+                "detail": "https://earthquake.usgs.gov/fdsnws/event/1/detail/us7000ijkl3.geojson",
+                "felt": 1284,
+                "cdi": 6.2,
+                "mmi": 5.1,
+                "alert": "orange",
+                "status": "reviewed",
+                "tsunami": 1,
+                "sig": 921,
+                "net": "us",
+                "code": "us7000ijkl3",
+                "ids": ["us7000ijkl3"],
+                "sources": ["us", "mww"],
+                "types": ["moment tensor"],
+                "nst": 88,
+                "dmin": 0.71,
+                "rms": 0.35,
+                "gap": 22,
+                "title": "M 6.1 - Southern California",
+                "type": "earthquake"
+            },
+            "geometry": {
+                "type": "Point",
+                "coordinates": [-118.7654321, 34.8765432, 8.75]
+            },
+            "id": "us7000ijkl3"
+        }
+    ]
+}

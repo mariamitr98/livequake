@@ -11,5 +11,5 @@ Artisan::command('inspire', function () {
 // Keep earthquake data up to date while preventing
 // concurrent scheduled synchronization runs.
 Schedule::command('earthquakes:sync')
-->everyMinute()
-->withoutOverlapping(5);
+    ->everyMinute()
+    ->withoutOverlapping(5);

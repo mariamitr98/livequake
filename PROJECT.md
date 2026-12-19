@@ -183,7 +183,48 @@ CORS config, και **OpenAPI docs** (Scramble) στο `/api/docs`.
 
 ---
 
-## 7. Φάσεις ανάπτυξης
+## 7. Testing
+
+### Απομόνωση του test environment
+
+Το suite τρέχει στις **ίδιες μηχανές με την production** (PostgreSQL + Redis), αλλά σε
+απομονωμένες βάσεις — έτσι τα tests ελέγχουν την πραγματική συμπεριφορά του engine
+(timestamptz, decimals, upsert) χωρίς να αγγίζουν τα δεδομένα development.
+
+| Υπηρεσία | Development | Testing |
+|---|---|---|
+| PostgreSQL | `livequake` | `livequake_testing` |
+| Redis (throttle counters) | DB 0 | DB 2 |
+| Redis (cache) | DB 1 | DB 3 |
+| Cache | Redis | `array` |
+| Queue | Redis | `sync` |
+| Session | database | `array` |
+| USGS API | πραγματικό | `Http::fake()` + `preventStrayRequests()` |
+
+Το όνομα της βάσης είναι **pinned** στο `phpunit.xml`, ώστε ένα missing `.env.testing`
+να μην μπορεί ποτέ να δείξει τα tests στα development δεδομένα. Το `RefreshDatabase`
+κάνει truncate σε κάθε πίνακα, οπότε το isolation είναι θέμα ασφάλειας, όχι ευκολίας.
+
+### Τι καλύπτεται
+
+| Περιοχή | Τι ελέγχεται |
+|---|---|
+| **GeoJSON mapper** (unit) | Μετατροπή USGS → attributes, ms-epoch → UTC, σειρά συντεταγμένων, defaults, απόρριψη malformed features |
+| **Model** (unit) | Casts, mass-assignment προστασία |
+| **Service** (feature) | Upsert χωρίς duplicates, batching, transaction rollback σε αποτυχία μετά το πρώτο batch, retry μετά από transient failure, διατήρηση δεδομένων σε API failure |
+| **REST API** (feature) | Pagination, ordering, JSON contract, rate limiting (429), per-client counters, recovery μετά το window |
+| **Command** (feature) | Exit codes, validation του limit, scheduler configuration, overlap protection |
+
+### Εκτέλεση
+
+```bash
+composer test        # pint + phpstan + pest
+php artisan test     # μόνο pest
+```
+
+---
+
+## 8. Φάσεις ανάπτυξης
 
 ### ✅ Φάση 0 — Βάση & καθαρισμός (ολοκληρωμένη)
 - [x] PHP 8.5.9, Composer, Node 22.16, Git 2.56.1
@@ -237,13 +278,19 @@ CORS config, και **OpenAPI docs** (Scramble) στο `/api/docs`.
 - [ ] Livewire components ενημερώνονται μέσω Echo
 - [ ] **Graceful degradation**: αν το WS πέσει → fallback σε `wire:poll`
 
-### ⬜ Φάση 6 — Testing
-- [ ] Unit: transformation, ms-epoch dates, statistics, magnitude buckets
-- [ ] Feature: HTTP fake του USGS, upsert, no-duplicates, API failure handling
-- [ ] Feature: REST endpoints, validation, filters, pagination
+### 🟡 Φάση 6 — Testing
+- [x] Unit: GeoJSON transformation, ms-epoch dates, defaults, malformed features
+- [x] Unit: model casts & mass-assignment προστασία
+- [x] Feature: HTTP fake του USGS, upsert, no-duplicates, batching, transaction rollback
+- [x] Feature: retry σε transient failure, διατήρηση δεδομένων σε API failure
+- [x] Feature: REST endpoint — pagination, ordering, JSON contract, rate limiting (429)
+- [x] Feature: artisan command — exit codes, limit validation, scheduler config, overlap protection
+- [x] Fixtures: καταγεγραμμένα USGS payloads ως αρχεία JSON
+- [x] Test isolation: PostgreSQL `livequake_testing` + απομονωμένα Redis DBs
+- [x] CI: Postgres & Redis service containers στο GitHub Actions
 - [ ] Livewire: component rendering, filter updates
 - [ ] Events: `Event::fake()` assertions
-- [ ] Fixtures: καταγεγραμμένα USGS payloads ως αρχεία JSON
+- [ ] Coverage report στο CI
 
 ### ⬜ Φάση 7 — Deployment & docs
 - [ ] GitHub repo + README (architecture, decisions, screenshots)
@@ -255,7 +302,7 @@ CORS config, και **OpenAPI docs** (Scramble) στο `/api/docs`.
 
 ---
 
-## 8. Εκτίμηση χρόνου
+## 9. Εκτίμηση χρόνου
 
 Υπόθεση: **μόνος developer, ~4-6 ώρες αποτελεσματικής δουλειάς την ημέρα.**
 
@@ -285,7 +332,7 @@ CORS config, και **OpenAPI docs** (Scramble) στο `/api/docs`.
 
 ---
 
-## 9. Γνωστά ρίσκα & πώς τα αντιμετωπίζουμε
+## 10. Γνωστά ρίσκα & πώς τα αντιμετωπίζουμε
 
 | Ρίσκο | Αντιμετώπιση |
 |---|---|
@@ -298,7 +345,7 @@ CORS config, και **OpenAPI docs** (Scramble) στο `/api/docs`.
 
 ---
 
-## 10. Τι μαθαίνουμε (interview talking points)
+## 11. Τι μαθαίνουμε (interview talking points)
 
 MVC · Request Lifecycle · Service Container · Dependency Injection · Service Providers ·
 Middleware · Eloquent ORM · Migrations · **Database Indexing & Query Optimization** ·
@@ -310,7 +357,7 @@ Docker · CI/CD · **Observability & structured logging**
 
 ---
 
-## 11. Definition of Done
+## 12. Definition of Done
 
 - [ ] Ο χάρτης δείχνει πραγματικούς σεισμούς και ενημερώνεται μόνος του
 - [ ] Κάθε filter combination δίνει σωστό αποτέλεσμα στο UI **και** στο API

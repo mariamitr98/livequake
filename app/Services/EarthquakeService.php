@@ -93,6 +93,9 @@ class EarthquakeService
      * Map a USGS GeoJSON feature to the Earthquake model attributes.
      *
      * Return null when required data is missing.
+     *
+     * @param  array<string, mixed>  $feature  A GeoJSON feature as returned by the USGS API.
+     * @return array<string, mixed>|null The attributes of the earthquake, or null when the feature is incomplete.
      */
     private function mapFeature(array $feature): ?array
     {

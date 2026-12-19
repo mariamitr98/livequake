@@ -17,7 +17,19 @@ return [
 
     'default' => env('CACHE_STORE', 'database'),
 
-    'limiter' => 'redis',
+    /*
+    |--------------------------------------------------------------------------
+    | Rate Limiter Store
+    |--------------------------------------------------------------------------
+    |
+    | This option controls the cache store that will be used by the rate
+    | limiter. It follows the default cache store unless a dedicated
+    | connection is configured through the CACHE_LIMITER environment
+    | variable.
+    |
+    */
+
+    'limiter' => env('CACHE_LIMITER', env('CACHE_STORE', 'database')),
 
     /*
     |--------------------------------------------------------------------------
