@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Events\EarthquakesSynced;
 use App\Models\Earthquake;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
@@ -81,6 +82,11 @@ class EarthquakeService
 
             return $processed;
         });
+
+        // Broadcast only after the database transaction has succeeded.
+        if ($processed > 0) {
+            EarthquakesSynced::dispatch($processed);
+        }
 
         return [
             'fetched' => count($features),

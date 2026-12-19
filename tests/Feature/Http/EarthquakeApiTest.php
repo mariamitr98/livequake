@@ -224,3 +224,70 @@ it('returns both the internal id and the USGS identifier', function () {
     expect($response->json('data.0.id'))->toBe($earthquake->id)
         ->and($response->json('data.0.usgs_id'))->toBe($earthquake->usgs_id);
 });
+
+it('returns earthquakes with valid coordinates for the map', function () {
+    EarthquakeFactory::new()->count(3)->create();
+
+    $response = $this->getJson('/api/earthquakes/map');
+
+    $response->assertOk()
+        ->assertJsonCount(3, 'data');
+
+    foreach ($response->json('data') as $earthquake) {
+        expect($earthquake['latitude'])->not->toBeNull()
+            ->and($earthquake['longitude'])->not->toBeNull();
+    }
+});
+
+it('returns map earthquakes in descending occurrence order', function () {
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000oldest',
+        'occurred_at' => '2025-01-01 00:00:00',
+    ]);
+
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000newest',
+        'occurred_at' => '2025-06-01 00:00:00',
+    ]);
+
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000middle',
+        'occurred_at' => '2025-03-01 00:00:00',
+    ]);
+
+    $response = $this->getJson('/api/earthquakes/map');
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'data' => [
+                [
+                    'id',
+                    'usgs_id',
+                    'magnitude',
+                    'place',
+                    'latitude',
+                    'longitude',
+                    'depth',
+                    'occurred_at',
+                    'tsunami',
+                    'significance',
+                    'url',
+                ],
+            ],
+        ]);
+
+    expect(collect($response->json('data'))->pluck('usgs_id')->all())->toBe([
+        'us7000newest',
+        'us7000middle',
+        'us7000oldest',
+    ]);
+});
+
+it('limits the map response to five hundred earthquakes', function () {
+    EarthquakeFactory::new()->count(501)->create();
+
+    $response = $this->getJson('/api/earthquakes/map');
+
+    $response->assertOk()
+        ->assertJsonCount(500, 'data');
+});

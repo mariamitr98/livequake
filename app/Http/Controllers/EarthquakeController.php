@@ -46,4 +46,34 @@ class EarthquakeController extends Controller
 
         return response()->json($result);
     }
+
+    /**
+     * Return the latest earthquakes for the map.
+     */
+    public function map(): JsonResponse
+    {
+        $earthquakes = Earthquake::query()
+            ->select([
+                'id',
+                'usgs_id',
+                'magnitude',
+                'place',
+                'latitude',
+                'longitude',
+                'depth',
+                'occurred_at',
+                'tsunami',
+                'significance',
+                'url',
+            ])
+            ->whereNotNull('latitude')
+            ->whereNotNull('longitude')
+            ->orderByDesc('occurred_at')
+            ->limit(500)
+            ->get();
+
+        return response()->json([
+            'data' => $earthquakes,
+        ]);
+    }
 }
