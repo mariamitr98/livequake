@@ -77,6 +77,68 @@ flowchart TB
     Controller --> Redis
 ```
 
+### 3.1 Docker Deployment Architecture
+
+LiveQuake uses Docker Compose to provide a reproducible, multi-service deployment environment. The Laravel application remains a modular monolith, while infrastructure responsibilities are separated into dedicated containers.
+
+```mermaid
+flowchart TB
+    Browser[Browser]
+
+    subgraph Docker["Docker Compose Network"]
+        Nginx[Nginx]
+        App["PHP-FPM / Laravel"]
+        Reverb[Laravel Reverb]
+        Scheduler[Scheduler]
+        Init["Initialization Service"]
+        DB[(PostgreSQL)]
+        Redis[(Redis)]
+
+        Nginx -->|FastCGI| App
+        Nginx -->|WebSocket proxy| Reverb
+
+        Scheduler --> DB
+        Scheduler --> Redis
+        App --> DB
+        App --> Redis
+        App --> Reverb
+        Init -->|Migrations and setup| DB
+    end
+
+    Browser -->|HTTP| Nginx
+    Browser <-->|WebSocket| Nginx
+```
+
+#### Service Responsibilities
+
+| Service | Responsibility |
+| --- | --- |
+| Nginx | Public HTTP entry point, static asset delivery, FastCGI forwarding, and WebSocket reverse proxying. |
+| App | Runs Laravel through PHP 8.5-FPM and handles HTTP requests and application logic. |
+| PostgreSQL | Persistent relational storage for earthquake records. |
+| Redis | Cache, rate-limiting support, and scheduler locks. |
+| Reverb | Handles real-time WebSocket connections and earthquake update broadcasts. |
+| Scheduler | Runs Laravel scheduled tasks, including periodic USGS synchronization. |
+| Init | Performs first-start initialization, prepares application secrets, and runs database migrations. |
+
+The application, Reverb, and Scheduler use the same application image but run as separate services with different responsibilities.
+
+#### Networking and Persistence
+
+All services communicate over an internal Docker network. Nginx is the only service that publishes an HTTP port to the host. PostgreSQL, Redis, PHP-FPM, and Reverb are not directly exposed through host ports.
+
+The default HTTP binding is `127.0.0.1:8080`, keeping the local development deployment accessible only from the host machine unless the binding is explicitly changed.
+
+Docker volumes preserve PostgreSQL data, Redis data, and Laravel storage across container recreation. The initialization process stores generated application secrets in Laravel private storage so they remain available across restarts.
+
+#### Execution Model
+
+The Scheduler runs periodic synchronization tasks. Earthquake updates are broadcast synchronously through the application event flow and Reverb, so a separate queue worker is not required by the current architecture.
+
+The initialization service is a one-time setup step; the application services start after initialization has completed.
+
+The default configuration is intended for local development. A public deployment requires appropriate secrets, network exposure, firewall rules, and HTTPS configuration.
+
 ## 4. Application Layers
 
 ### 4.1 Presentation Layer

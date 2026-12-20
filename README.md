@@ -27,7 +27,7 @@ LiveQuake collects, stores, and visualizes global seismic activity through an in
 | Livewire 4         | Reactive UI and earthquake filtering |
 | Flux UI            | UI components                        |
 | PostgreSQL         | Persistent earthquake storage        |
-| Redis              | Caching, queues, and rate limiting   |
+| Redis              | Caching, rate limiting, and scheduler locks |
 | Laravel Reverb     | WebSocket server                     |
 | Laravel Echo       | Client-side event subscription       |
 | Leaflet            | Interactive geographic visualization |
@@ -81,7 +81,111 @@ For a detailed explanation of architectural decisions, see [ARCHITECTURE.md](ARC
 
 ## Getting Started
 
-### Prerequisites
+### Docker (Recommended)
+
+Docker provides a complete, self-contained application environment.
+
+#### Prerequisites
+
+- Docker Engine or Docker Desktop.
+- Docker Compose v2 or later.
+- Internet access for image builds and USGS synchronization.
+
+No local PHP, Composer, Node.js, PostgreSQL, or Redis installation is required.
+
+#### Quick Start
+
+Clone the repository, navigate to the project directory, and run:
+
+```bash
+docker compose up -d --build
+```
+
+Open the dashboard at:
+
+http://localhost:8080
+
+The first startup automatically:
+
+- Builds the application and frontend assets.
+- Starts PostgreSQL and Redis.
+- Generates application and Reverb secrets.
+- Runs database migrations.
+- Starts PHP-FPM, Nginx, Reverb, and the Laravel scheduler.
+
+Earthquake data is populated automatically by the scheduler.
+
+#### Docker Services
+
+| Service   | Responsibility                          |
+| --------- | --------------------------------------- |
+| nginx     | HTTP server and WebSocket reverse proxy |
+| app       | Laravel application using PHP 8.5-FPM   |
+| postgres  | PostgreSQL 17 database                  |
+| redis     | Redis 7 cache and scheduling locks      |
+| reverb    | Real-time WebSocket server              |
+| scheduler | Automated earthquake synchronization    |
+| init      | One-time initialization and migrations  |
+
+The initialization service exits successfully after completing its tasks.
+
+A separate queue worker is not required because earthquake synchronization runs through the scheduler and broadcasting is synchronous.
+
+#### Common Commands
+
+Check service status:
+
+```bash
+docker compose ps -a
+```
+
+View application logs:
+
+```bash
+docker compose logs -f
+```
+
+Manually synchronize earthquake data:
+
+```bash
+docker compose exec app sh /var/www/html/docker/entrypoint.sh php artisan earthquakes:sync
+```
+
+Stop the application:
+
+```bash
+docker compose down
+```
+
+Start the existing environment:
+
+```bash
+docker compose up -d
+```
+
+Rebuild after source code changes:
+
+```bash
+docker compose up -d --build
+```
+
+#### Persistent Storage
+
+Docker named volumes preserve:
+
+- PostgreSQL database records.
+- Redis data.
+- Laravel storage and generated application secrets.
+
+Stopping or removing containers with `docker compose down` preserves these volumes.
+
+**Warning:** Running `docker compose down -v` removes the persistent volumes and their stored data.
+
+The default Docker configuration is intended for local use and binds the HTTP server to `127.0.0.1:8080`.
+
+### Manual Installation (Alternative)
+
+#### Prerequisites
 
 - PHP 8.5
 - Composer 2
@@ -92,7 +196,7 @@ For a detailed explanation of architectural decisions, see [ARCHITECTURE.md](ARC
 
 PostgreSQL and Redis must be running before starting the application.
 
-### Installation
+#### Installation
 
 Clone the repository and navigate to the project directory.
 
@@ -120,7 +224,7 @@ Generate the application key:
 php artisan key:generate
 ```
 
-### Environment Configuration
+#### Environment Configuration
 
 Configure the PostgreSQL connection in `.env`:
 
@@ -172,7 +276,7 @@ VITE_REVERB_SCHEME="${REVERB_SCHEME}"
 
 Never commit the `.env` file or application secrets.
 
-### Database and Frontend Setup
+#### Database and Frontend Setup
 
 Run database migrations:
 
@@ -192,7 +296,7 @@ Build frontend assets:
 npm run build
 ```
 
-### Running the Application
+#### Running the Application
 
 Start the following processes in separate terminals.
 
@@ -304,11 +408,12 @@ Earthquake occurrence times are displayed in both UTC and Greece local time (Eur
 
 All earthquake endpoints are publicly accessible and protected by rate-limiting middleware.
 
-Base URL:
+The base URL depends on the installation method:
 
-```text
-http://localhost:8000/api
-```
+| Installation | Base URL |
+| ------------- | -------- |
+| Docker | `http://localhost:8080/api` |
+| Manual | `http://localhost:8000/api` |
 
 | Method | Endpoint                | Description                                      |
 | ------ | ----------------------- | ------------------------------------------------ |
@@ -353,6 +458,15 @@ The public REST API is read-only. Earthquake synchronization is performed throug
 ## Project Structure
 
 ```text
+Dockerfile
+compose.yaml
+.dockerignore
+docker/
+├── entrypoint.sh
+├── init.sh
+└── nginx/
+    └── default.conf
+
 app/
 ├── Console/
 │   └── Commands/
