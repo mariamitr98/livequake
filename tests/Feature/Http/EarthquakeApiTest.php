@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\Earthquake;
+use Carbon\CarbonImmutable;
 use Database\Factories\EarthquakeFactory;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Support\Facades\RateLimiter;
@@ -290,4 +291,119 @@ it('limits the map response to five hundred earthquakes', function () {
 
     $response->assertOk()
         ->assertJsonCount(500, 'data');
+});
+
+it('returns empty statistics when no earthquakes have been recorded', function () {
+    $response = $this->getJson('/api/earthquakes/statistics');
+
+    $response->assertOk()
+        ->assertJsonStructure([
+            'generated_at',
+            'last_24_hours' => [
+                'total',
+                'strong',
+                'maximum_magnitude',
+                'average_magnitude',
+            ],
+            'last_7_days' => [
+                'total',
+                'strong',
+                'maximum_magnitude',
+                'average_magnitude',
+            ],
+            'charts' => [
+                'hourly',
+                'magnitude_distribution',
+                'depth_distribution',
+            ],
+        ])
+        ->assertJsonPath('last_24_hours.total', 0)
+        ->assertJsonPath('last_24_hours.strong', 0)
+        ->assertJsonPath('last_24_hours.maximum_magnitude', null)
+        ->assertJsonPath('last_24_hours.average_magnitude', null)
+        ->assertJsonPath('last_7_days.total', 0);
+});
+
+it('calculates earthquake statistics and chart distributions correctly', function () {
+    CarbonImmutable::setTestNow('2026-12-19 12:00:00 UTC');
+
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000stats1',
+        'magnitude' => 5.5,
+        'depth' => 5,
+        'occurred_at' => CarbonImmutable::now()->subHour(),
+    ]);
+
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000stats2',
+        'magnitude' => 4.0,
+        'depth' => 20,
+        'occurred_at' => CarbonImmutable::now()->subHours(5),
+    ]);
+
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000stats3',
+        'magnitude' => 2.5,
+        'depth' => 50,
+        'occurred_at' => CarbonImmutable::now()->subHours(26),
+    ]);
+
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000stats4',
+        'magnitude' => 1.5,
+        'depth' => 100,
+        'occurred_at' => CarbonImmutable::now()->subDays(3),
+    ]);
+
+    // Outside the seven-day window.
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000stats5',
+        'magnitude' => 6.0,
+        'depth' => 150,
+        'occurred_at' => CarbonImmutable::now()->subDays(8),
+    ]);
+
+    $response = $this->getJson('/api/earthquakes/statistics');
+
+    CarbonImmutable::setTestNow();
+
+    $response->assertOk()
+        ->assertJsonPath('last_24_hours.total', 2)
+        ->assertJsonPath('last_24_hours.strong', 2)
+        ->assertJsonPath('last_24_hours.maximum_magnitude', 5.5)
+        ->assertJsonPath('last_24_hours.average_magnitude', 4.75)
+        ->assertJsonPath('last_7_days.total', 4)
+        ->assertJsonPath('last_7_days.strong', 2)
+        ->assertJsonPath('last_7_days.maximum_magnitude', 5.5)
+        ->assertJsonPath('last_7_days.average_magnitude', 3.38)
+        ->assertJsonCount(2, 'charts.hourly')
+        ->assertJsonCount(4, 'charts.magnitude_distribution')
+        ->assertJsonCount(4, 'charts.depth_distribution');
+
+    expect(collect($response->json('charts.magnitude_distribution'))
+        ->pluck('total')->sum())->toBe(4)
+        ->and(collect($response->json('charts.depth_distribution'))
+            ->pluck('total')->sum())->toBe(4);
+});
+
+it('excludes earthquakes with out-of-range coordinates from the map', function () {
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000valid',
+        'place' => 'Valid coordinates',
+        'latitude' => 37.9838,
+        'longitude' => 23.7275,
+    ]);
+
+    EarthquakeFactory::new()->create([
+        'usgs_id' => 'us7000invalid',
+        'place' => 'Invalid coordinates',
+        'latitude' => 95,
+        'longitude' => 200,
+    ]);
+
+    $response = $this->getJson('/api/earthquakes/map');
+
+    $response->assertOk()
+        ->assertJsonCount(1, 'data')
+        ->assertJsonPath('data.0.usgs_id', 'us7000valid');
 });
