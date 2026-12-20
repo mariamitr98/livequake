@@ -1,0 +1,231 @@
+/* --------------------------------------------------
+   LiveQuake — Earthquake map popup
+   -------------------------------------------------- */
+
+/* Leaflet popup container */
+
+.livequake-popup .leaflet-popup-content-wrapper {
+    background: #18181b;
+    color: #f4f4f5;
+    border: 1px solid #3f3f46;
+    border-radius: 16px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+}
+
+.livequake-popup .leaflet-popup-content {
+    margin: 18px;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    line-height: 1.5;
+}
+
+.livequake-popup .leaflet-popup-tip {
+    background: #18181b;
+}
+
+/* Close button */
+
+.livequake-popup a.leaflet-popup-close-button {
+    top: 5px;
+    right: 6px;
+    color: #a1a1aa;
+    font-size: 20px;
+    transition: color 0.2s ease;
+}
+
+.livequake-popup a.leaflet-popup-close-button:hover {
+    color: #ffffff;
+}
+
+/* Popup layout */
+
+.earthquake-popup {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.earthquake-popup__header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding-right: 10px;
+}
+
+/* Magnitude */
+
+.earthquake-popup__magnitude {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    min-width: 76px;
+    padding: 10px;
+    border-radius: 12px;
+    color: var(--magnitude-color);
+    background: color-mix(in srgb, var(--magnitude-color) 12%, transparent);
+    border: 1px solid
+        color-mix(in srgb, var(--magnitude-color) 25%, transparent);
+}
+
+.earthquake-popup__magnitude strong {
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 1.2;
+    font-variant-numeric: tabular-nums;
+}
+
+.earthquake-popup__magnitude span {
+    margin-top: 3px;
+    font-size: 10px;
+    font-weight: 500;
+}
+
+/* Location */
+
+.earthquake-popup__location {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+}
+
+.earthquake-popup__eyebrow {
+    color: #a1a1aa;
+    font-size: 9px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.earthquake-popup__location strong {
+    color: #f4f4f5;
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+/* Depth */
+
+.earthquake-popup__depth {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-top: 1px solid #3f3f46;
+    border-bottom: 1px solid #3f3f46;
+}
+
+.earthquake-popup__depth span {
+    color: #a1a1aa;
+}
+
+.earthquake-popup__depth strong {
+    color: #f4f4f5;
+    font-weight: 600;
+}
+
+/* Date and time */
+
+.earthquake-popup__dates {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.earthquake-popup__date {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.earthquake-popup__date span {
+    color: #a1a1aa;
+    font-size: 11px;
+}
+
+.earthquake-popup__date strong {
+    color: #e4e4e7;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Greece time */
+
+.earthquake-popup__date--local span {
+    color: #60a5fa;
+}
+
+.earthquake-popup__date--local strong {
+    color: #93c5fd;
+}
+
+/* USGS external link */
+
+.livequake-popup .earthquake-popup__link {
+    display: block;
+    padding: 10px 12px;
+    background: #27272a;
+    border: 1px solid #3f3f46;
+    border-radius: 8px;
+    color: #93c5fd;
+    font-size: 12px;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    transition:
+        background 0.2s ease,
+        border-color 0.2s ease;
+}
+
+.livequake-popup .earthquake-popup__link:hover {
+    background: #1e3a5f;
+    border-color: #3b82f6;
+    color: #dbeafe;
+}
+
+.livequake-popup .earthquake-popup__link:focus-visible {
+    outline: 2px solid #60a5fa;
+    outline-offset: 3px;
+}
+
+/* --------------------------------------------------
+   LiveQuake — Latest earthquake highlight
+   -------------------------------------------------- */
+
+.earthquake-marker-pulse {
+    transform-box: fill-box;
+    transform-origin: center;
+    pointer-events: none;
+    animation: earthquake-pulse 1.8s ease-out infinite;
+}
+
+@keyframes earthquake-pulse {
+    0% {
+        transform: scale(1);
+        opacity: 0.9;
+    }
+
+    100% {
+        transform: scale(2.4);
+        opacity: 0;
+    }
+}
+
+/* Latest earthquake popup label */
+
+.earthquake-popup__eyebrow--latest {
+    color: #60a5fa;
+}
+
+/* Accessibility */
+
+@media (prefers-reduced-motion: reduce) {
+    .earthquake-marker-pulse {
+        animation: none;
+        opacity: 0.9;
+    }
+}
