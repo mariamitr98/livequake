@@ -7,6 +7,7 @@ use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 /*
 |--------------------------------------------------------------------------
@@ -202,6 +203,8 @@ it('handles an empty USGS response', function () {
 });
 
 it('treats a malformed JSON response as an empty feed', function () {
+    Log::spy();
+
     fakeUsgs('{ this is not json', 200);
 
     $result = app(EarthquakeService::class)->syncLatest();
@@ -211,6 +214,8 @@ it('treats a malformed JSON response as an empty feed', function () {
         'processed' => 0,
         'skipped' => 0,
     ])->and(Earthquake::count())->toBe(0);
+
+    Log::shouldHaveReceived('warning')->once();
 });
 
 it('retries after a temporary USGS API failure', function () {

@@ -4,10 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\Earthquake;
 use App\Services\EarthquakeQueryService;
-use App\Services\EarthquakeService;
 use App\Services\EarthquakeStatisticsService;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 
 class EarthquakeController extends Controller
 {
@@ -20,32 +18,6 @@ class EarthquakeController extends Controller
         return response()->json(
             $service->getPaginated(perPage: 20)
         );
-    }
-
-    /**
-     * Synchronize the latest earthquakes from the USGS API.
-     */
-    public function sync(
-        Request $request,
-        EarthquakeService $service
-    ): JsonResponse {
-        $maxLimit = config('earthquakes.sync.max_limit');
-
-        $validated = $request->validate([
-            'limit' => [
-                'sometimes',
-                'integer',
-                'min:1',
-                'max:'.$maxLimit,
-            ],
-        ]);
-
-        $limit = $validated['limit']
-            ?? config('earthquakes.sync.default_limit');
-
-        $result = $service->syncLatest($limit);
-
-        return response()->json($result);
     }
 
     /**

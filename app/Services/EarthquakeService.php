@@ -7,6 +7,7 @@ use App\Models\Earthquake;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
 
 class EarthquakeService
 {
@@ -33,7 +34,22 @@ class EarthquakeService
                 'orderby' => 'time',
             ]);
 
-        $features = $response->throw()->json('features', []);
+        $response->throw();
+
+        $payload = $response->json();
+
+        // An invalid JSON body decodes to null: treat it as an empty feed,
+        // but never silently, otherwise a broken upstream feed would look
+        // exactly like a quiet day.
+        if (! is_array($payload)) {
+            Log::warning('The USGS earthquake feed returned an invalid JSON payload.', [
+                'url' => config('earthquakes.usgs.url'),
+            ]);
+
+            $features = [];
+        } else {
+            $features = is_array($payload['features'] ?? null) ? $payload['features'] : [];
+        }
 
         $records = [];
         $skipped = 0;
