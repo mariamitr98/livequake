@@ -144,10 +144,10 @@
         <div class="h-0.5 animate-pulse bg-blue-500"></div>
     </div>
 
-    {{-- Earthquakes table --}}
+    {{-- Earthquakes table: a table on desktop, one card per record on mobile --}}
     <div wire:loading.class="opacity-50" class="overflow-x-auto transition-opacity">
-        <table class="w-full text-left text-sm">
-            <thead class="bg-zinc-950/60 text-xs uppercase text-zinc-500">
+        <table class="w-full text-left text-sm max-md:block">
+            <thead class="bg-zinc-950/60 text-xs uppercase text-zinc-500 max-md:hidden">
                 <tr>
                     <th class="px-5 py-4 font-medium">Magnitude</th>
                     <th class="px-5 py-4 font-medium">Location</th>
@@ -158,13 +158,16 @@
                 </tr>
             </thead>
 
-            <tbody class="divide-y divide-zinc-800">
+            <tbody class="divide-y divide-zinc-800 max-md:block max-md:space-y-3 max-md:divide-y-0 max-md:p-3">
                 @forelse ($earthquakes as $earthquake)
                     <tr wire:key="earthquake-{{ $earthquake->id }}" @class([
                         'transition hover:bg-zinc-800/50',
+                        'max-md:block max-md:rounded-xl max-md:border max-md:border-zinc-800 max-md:bg-zinc-950/40 max-md:p-4',
                         'bg-blue-500/5' => $earthquake->id === $latestEarthquakeId,
+                        'max-md:border-blue-500/30' => $earthquake->id === $latestEarthquakeId,
                     ])>
-                        <td class="whitespace-nowrap px-5 py-4">
+                        <td class="max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:whitespace-normal max-md:px-0 max-md:py-1.5 whitespace-nowrap px-5 py-4">
+                            <span class="text-xs uppercase tracking-wide text-zinc-500 md:hidden">Magnitude</span>
                             <span @class([
                                 'font-semibold',
                                 'text-green-400' => $earthquake->magnitude < 3,
@@ -176,7 +179,8 @@
                             </span>
                         </td>
 
-                        <td class="px-5 py-4 text-zinc-200">
+                        <td class="max-md:block max-md:px-0 max-md:py-1.5 px-5 py-4 text-zinc-200">
+                            <span class="text-xs uppercase tracking-wide text-zinc-500 md:hidden">Location</span>
                             <div class="flex flex-col items-start gap-1">
                                 @if ($earthquake->id === $latestEarthquakeId)
                                     <span
@@ -190,19 +194,23 @@
                             </div>
                         </td>
 
-                        <td class="whitespace-nowrap px-5 py-4 text-zinc-400">
-                            {{ $earthquake->depth !== null ? number_format((float) $earthquake->depth, 1) . ' km' : 'N/A' }}
+                        <td class="max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:whitespace-normal max-md:px-0 max-md:py-1.5 whitespace-nowrap px-5 py-4 text-zinc-400">
+                            <span class="text-xs uppercase tracking-wide text-zinc-500 md:hidden">Depth</span>
+                            <span>{{ $earthquake->depth !== null ? number_format((float) $earthquake->depth, 1) . ' km' : 'N/A' }}</span>
                         </td>
 
-                        <td class="whitespace-nowrap px-5 py-4 text-zinc-400">
-                            {{ $earthquake->occurred_at?->utc()->format('d M Y, H:i:s') ?? 'N/A' }}
+                        <td class="max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:whitespace-normal max-md:px-0 max-md:py-1.5 whitespace-nowrap px-5 py-4 text-zinc-400">
+                            <span class="text-xs uppercase tracking-wide text-zinc-500 md:hidden">UTC</span>
+                            <span>{{ $earthquake->occurred_at?->utc()->format('d M Y, H:i:s') ?? 'N/A' }}</span>
                         </td>
 
-                        <td class="whitespace-nowrap px-5 py-4 text-zinc-400">
-                            {{ $earthquake->occurred_at?->setTimezone('Europe/Athens')->format('d M Y, H:i:s') ?? 'N/A' }}
+                        <td class="max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:whitespace-normal max-md:px-0 max-md:py-1.5 whitespace-nowrap px-5 py-4 text-zinc-400">
+                            <span class="text-xs uppercase tracking-wide text-zinc-500 md:hidden">Greece</span>
+                            <span>{{ $earthquake->occurred_at?->setTimezone('Europe/Athens')->format('d M Y, H:i:s') ?? 'N/A' }}</span>
                         </td>
 
-                        <td class="whitespace-nowrap px-5 py-4">
+                        <td class="max-md:flex max-md:items-center max-md:justify-between max-md:gap-4 max-md:whitespace-normal max-md:px-0 max-md:py-1.5 whitespace-nowrap px-5 py-4">
+                            <span class="text-xs uppercase tracking-wide text-zinc-500 md:hidden">Details</span>
                             @if ($earthquake->url && str_starts_with($earthquake->url, 'https://'))
                                 <a href="{{ $earthquake->url }}" target="_blank" rel="noopener noreferrer"
                                     class="text-blue-400 hover:text-blue-300 hover:underline">
@@ -214,8 +222,8 @@
                         </td>
                     </tr>
                 @empty
-                    <tr>
-                        <td colspan="6" class="px-5 py-10 text-center text-zinc-500">
+                    <tr class="max-md:block">
+                        <td colspan="6" class="max-md:block px-5 py-10 text-center text-zinc-500">
                             @if ($errors->any())
                                 Please correct the invalid filters.
                             @else
