@@ -79,7 +79,9 @@
                 </div>
             </div>
 
-            <div id="earthquake-map" class="h-[420px] w-full bg-zinc-950 md:h-[540px]"></div>
+            {{-- isolate contains the z-indexes of the Leaflet panes, so they
+                 can never paint above the navigation sidebar --}}
+            <div id="earthquake-map" class="relative isolate z-0 h-[420px] w-full bg-zinc-950 md:h-[540px]"></div>
         </section>
 
         {{-- Charts --}}
